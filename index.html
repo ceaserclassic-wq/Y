@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>COOU 100L Biochemistry | Class Hub</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --border: #334155;
+      --green: #22c55e;
+      --amber: #f59e0b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 84px;
+      line-height: 1.5;
+    }
+
+    header {
+      padding: 20px 18px 14px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.95);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      backdrop-filter: blur(8px);
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 3px 8px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    h1 { font-size: 20px; font-weight: 700; }
+    .subtitle { font-size: 13px; color: var(--muted); }
+
+    main {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .section { display: none; }
+    .section.active { display: block; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      gap: 8px;
+    }
+
+    .course-code {
+      font-weight: 700;
+      color: var(--accent);
+      font-size: 15px;
+    }
+
+    .pill {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .pill.urgent { background: rgba(245, 158, 11, 0.16); color: var(--amber); }
+    .pill.today { background: rgba(34, 197, 94, 0.16); color: var(--green); }
+
+    .meta { font-size: 13px; color: var(--muted); margin-top: 4px; }
+    .title { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+
+    .day-pills {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 10px;
+      margin-bottom: 8px;
+      scrollbar-width: none;
+    }
+    .day-pills::-webkit-scrollbar { display: none; }
+
+    .day-btn {
+      background: var(--card);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .day-btn.active {
+      background: var(--accent);
+      color: #0f172a;
+      border-color: var(--accent);
+    }
+
+    .btn {
+      display: inline-block;
+      margin-top: 10px;
+      background: var(--accent);
+      color: #0f172a;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 8px 14px;
+      border-radius: 8px;
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--accent);
+      border: 1px solid var(--accent);
+    }
+
+    nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(15, 23, 42, 0.96);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 10px 6px 14px;
+      backdrop-filter: blur(8px);
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      padding: 4px 10px;
+    }
+    .nav-btn span.icon { font-size: 18px; }
+    .nav-btn.active { color: var(--accent); }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 32px 12px;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <span class="badge">COOU Uli • 2026/2027</span>
+    <h1>100L Biochemistry Hub</h1>
+    <p class="subtitle" id="today-label">Timetable, Handouts & Updates</p>
+  </header>
+
+  <main>
+    <!-- TIMETABLE TAB -->
+    <section id="timetable" class="section active">
+      <div class="day-pills" id="day-pills"></div>
+      <div id="schedule-list"></div>
+    </section>
+
+    <!-- ANNOUNCEMENTS TAB -->
+    <section id="updates" class="section">
+      <div id="updates-list"></div>
+    </section>
+
+    <!-- HANDOUTS TAB -->
+    <section id="handouts" class="section">
+      <div id="handouts-list"></div>
+    </section>
+
+    <!-- INFO / CONTACTS TAB -->
+    <section id="info" class="section">
+      <div class="card">
+        <div class="title">Quick Links</div>
+        <p class="meta">Official portals and class resources.</p>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:4px;">
+          <a href="https://portal.coou.edu.ng" target="_blank" class="btn">COOU Portal</a>
+          <a href="#" class="btn btn-outline">Department Group</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="title">Class Rep Contacts</div>
+        <p class="meta">Update with your actual course rep details once appointed in January.</p>
+        <p class="meta" style="color:var(--text); margin-top:8px;"><strong>Course Rep:</strong> Add Name — 080XXXXXXXX</p>
+        <p class="meta" style="color:var(--text);"><strong>Asst. Rep:</strong> Add Name — 080XXXXXXXX</p>
+      </div>
+
+      <div class="card">
+        <div class="title">Built for 100L Biochemistry</div>
+        <p class="meta">Maintained by Divine • Works offline after first load. Share this link instead of repeating timetable screenshots.</p>
+      </div>
+    </section>
+  </main>
+
+  <nav>
+    <button class="nav-btn active" onclick="switchTab('timetable', this)">
+      <span class="icon">📅</span><span>Schedule</span>
+    </button>
+    <button class="nav-btn" onclick="switchTab('updates', this)">
+      <span class="icon">📢</span><span>Updates</span>
+    </button>
+    <button class="nav-btn" onclick="switchTab('handouts', this)">
+      <span class="icon">📚</span><span>PDFs</span>
+    </button>
+    <button class="nav-btn" onclick="switchTab('info', this)">
+      <span class="icon">ℹ️</span><span>Info</span>
+    </button>
+  </nav>
+
+  <script>
+    // 1. EDIT YOUR TIMETABLE HERE
+    const timetable = {
+      Mon: [
+        { code: "CHM 101", title: "General Chemistry I", time: "8:00 AM – 10:00 AM", venue: "Venue TBA" },
+        { code: "BIO 101", title: "General Biology I", time: "10:00 AM – 12:00 PM", venue: "Venue TBA" }
+      ],
+      Tue: [
+        { code: "MTH 101", title: "Elementary Mathematics I", time: "8:00 AM – 10:00 AM", venue: "Venue TBA" },
+        { code: "GST 101", title: "Use of English I", time: "12:00 PM – 2:00 PM", venue: "Venue TBA" }
+      ],
+      Wed: [
+        { code: "PHY 101", title: "General Physics I", time: "9:00 AM – 11:00 AM", venue: "Venue TBA" },
+        { code: "CHM 107", title: "Practical Chemistry I", time: "1:00 PM – 4:00 PM", venue: "Chem Lab" }
+      ],
+      Thu: [
+        { code: "BCH 101", title: "Intro to Biochemistry", time: "10:00 AM – 12:00 PM", venue: "Venue TBA" },
+        { code: "BIO 107", title: "Practical Biology I", time: "1:00 PM – 4:00 PM", venue: "Bio Lab" }
+      ],
+      Fri: [
+        { code: "GST 103", title: "Nigerian Peoples & Culture", time: "8:00 AM – 10:00 AM", venue: "Venue TBA" }
+      ]
+    };
+
+    // 2. EDIT ANNOUNCEMENTS HERE
+    const updates = [
+      {
+        title: "Welcome to 100L Biochemistry!",
+        date: "Jan 2027",
+        urgent: true,
+        body: "Lectures kick off this month. Official venues and updated lecture times will be posted here as soon as the department releases them."
+      },
+      {
+        title: "Lab Coat Reminder",
+        date: "General",
+        urgent: false,
+        body: "Ensure you have your white lab coat ready before CHM 107 and BIO 107 practicals begin."
+      }
+    ];
+
+    // 3. ADD YOUR GOOGLE DRIVE PDF LINKS HERE
+    const handouts = [
+      { code: "CHM 101", title: "General Chemistry Notes & Past Qs", link: "#" },
+      { code: "BIO 101", title: "General Biology I Handouts", link: "#" },
+      { code: "PHY 101", title: "Physics Formula Sheet & Slides", link: "#" },
+      { code: "MTH 101", title: "Mathematics Practice Problems", link: "#" },
+      { code: "GST 101", title: "Use of English Material", link: "#" }
+    ];
+
+    const days = ["Mon", "Tue", "Wed", "Thu", "Fri"];
+    const jsDayMap = { 1: "Mon", 2: "Tue", 3: "Wed", 4: "Thu", 5: "Fri" };
+    const currentDay = jsDayMap[new Date().getDay()] || "Mon";
+    let selectedDay = currentDay;
+
+    document.getElementById("today-label").textContent =
+      new Date().toLocaleDateString("en-NG", { weekday: "long", day: "numeric", month: "short", year: "numeric" });
+
+    function renderDays() {
+      const container = document.getElementById("day-pills");
+      container.innerHTML = days.map(d =>
+        `<button class="day-btn ${d === selectedDay ? "active" : ""}" onclick="selectDay('${d}')">${d}</button>`
+      ).join("");
+    }
+
+    function selectDay(day) {
+      selectedDay = day;
+      renderDays();
+      renderSchedule();
+    }
+
+    function renderSchedule() {
+      const list = document.getElementById("schedule-list");
+      const classes = timetable[selectedDay] || [];
+      if (!classes.length) {
+        list.innerHTML = `<div class="empty">No lectures scheduled for ${selectedDay}.</div>`;
+        return;
+      }
+      list.innerHTML = classes.map(c => `
+        <div class="card">
+          <div class="card-header">
+            <span class="course-code">${c.code}</span>
+            ${selectedDay === currentDay ? `<span class="pill today">Today</span>` : ``}
+          </div>
+          <div class="title">${c.title}</div>
+          <div class="meta">🕒 ${c.time} &nbsp;•&nbsp; 📍 ${c.venue}</div>
+        </div>
+      `).join("");
+    }
+
+    function renderUpdates() {
+      document.getElementById("updates-list").innerHTML = updates.map(u => `
+        <div class="card">
+          <div class="card-header">
+            <span class="title">${u.title}</span>
+            ${u.urgent ? `<span class="pill urgent">Pinned</span>` : `<span class="pill">${u.date}</span>`}
+          </div>
+          <p class="meta" style="color:#cbd5e1;">${u.body}</p>
+        </div>
+      `).join("");
+    }
+
+    function renderHandouts() {
+      document.getElementById("handouts-list").innerHTML = handouts.map(h => `
+        <div class="card">
+          <div class="card-header">
+            <span class="course-code">${h.code}</span>
+          </div>
+          <div class="title">${h.title}</div>
+          <a href="${h.link}" target="_blank" class="btn">Open Folder / PDF</a>
+        </div>
+      `).join("");
+    }
+
+    function switchTab(id, el) {
+      document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+      el.classList.add("active");
+    }
+
+    renderDays();
+    renderSchedule();
+    renderUpdates();
+    renderHandouts();
+  </script>
+</body>
+</html>
